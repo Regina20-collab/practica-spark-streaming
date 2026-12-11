@@ -1,0 +1,99 @@
+PRÁCTICA STREAMING EN SPARK - CASO 1 "HOLA SPARK STREAMING" A MANO
+====================================================================
+
+Requisitos: Java 17 y el entorno virtual de ~/Descargas/spark-standalone/.venv
+(ya tienen PySpark 4.3). Necesitas DOS terminales.
+
+
+PASO 1 - Terminal 1: servidor de datos (netcat)
+-----------------------------------------------
+    cd ~/Descargas/spark-streaming
+    nc -lk 9999
+
+La terminal se queda "en blanco" esperando: es normal, nc está escuchando en el
+puerto 9999. NO escribas nada todavía.
+
+  CAPTURA 1: la terminal 1 con el comando "nc -lk 9999" esperando.
+
+
+PASO 2 - Terminal 2: aplicación de Spark Streaming
+--------------------------------------------------
+    cd ~/Descargas/spark-streaming
+    ~/Descargas/spark-standalone/.venv/bin/python caso1_wordcount.py
+
+Espera unos 5-10 segundos. Debe aparecer:
+    >>> Escuchando en localhost:9999. Escribe frases en la terminal de nc.
+y luego un primer bloque vacío:
+    -------------------------------------------
+    Batch: 0
+    -------------------------------------------
+    +-------+-----+
+    |palabra|count|
+    +-------+-----+
+    +-------+-----+
+
+(El aviso "WARNING: Using incubator modules" al arrancar es normal.)
+
+  CAPTURA 2: la terminal 2 con el Batch 0 vacío.
+
+
+PASO 3 - Enviar frases (escribir en la terminal 1)
+--------------------------------------------------
+En la terminal 1 (la de nc) escribe una frase y pulsa Enter, por ejemplo:
+
+    hola spark streaming
+
+En la terminal 2 aparece un nuevo micro-batch con el conteo:
+
+    Batch: 1
+    +---------+-----+
+    |  palabra|count|
+    +---------+-----+
+    |     hola|    1|
+    |    spark|    1|
+    |streaming|    1|
+    +---------+-----+
+
+Escribe más frases, una por una, esperando a ver cada batch. Por ejemplo:
+
+    hola mundo
+    spark procesa datos en streaming
+    regina zoe garcia trejo hola
+
+Qué debe verse: como el modo de salida es "complete", CADA batch muestra la tabla
+COMPLETA con los conteos ACUMULADOS (por ejemplo "hola" sube a 2, luego a 3).
+El orden de las filas puede variar entre batches.
+
+  CAPTURA 3: terminal 1 con las frases escritas y terminal 2 mostrando
+             un batch con varios conteos mayores que 1 (las dos ventanas
+             lado a lado en la misma captura queda mejor).
+  CAPTURA 4 (opcional): en el navegador http://localhost:4040 , pestaña
+             "Structured Streaming", con la consulta "Caso1WordCount" activa.
+
+
+PASO 4 - Terminar
+-----------------
+- En la terminal 2 pulsa Ctrl+C. Debe aparecer ">>> Sesión cerrada.".
+- En la terminal 1 pulsa Ctrl+C para cerrar nc.
+
+  CAPTURA 5 (opcional): la terminal 2 con ">>> Sesión cerrada.".
+
+
+PROBLEMAS FRECUENTES
+--------------------
+- "Connection refused" en la terminal 2: nc no está corriendo. Inicia primero
+  el paso 1 y después el script.
+- "Address already in use" en la terminal 1: ya hay otro nc en el puerto 9999.
+  Ciérralo (Ctrl+C) o usa otro puerto en ambos lados:
+      nc -lk 9998
+      ~/Descargas/spark-standalone/.venv/bin/python caso1_wordcount.py 9998
+- No aparecen batches nuevos al escribir: verifica que escribes en la terminal
+  de nc (terminal 1) y que pulsas Enter al final de cada frase.
+
+
+EXTRA - Script enviar_palabra.py de la guía (demostración de nc)
+----------------------------------------------------------------
+    Terminal 1:  nc -lk 8888
+    Terminal 2:  ~/Descargas/spark-standalone/.venv/bin/python enviar_palabra.py 8888
+En la terminal 1 aparecen las 10 palabras, una cada 0.5-2 segundos.
+(Este script envía datos a nc; no alimenta a Spark.)

@@ -1,0 +1,32 @@
+# Entornos virtuales y caché de Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Checkpoints y metadatos de Spark Structured Streaming
+checkpoints/
+checkpoint/
+**/_spark_metadata/
+*.crc
+
+# Spark SQL / Hive local
+metastore_db/
+derby.log
+spark-warehouse/
+
+# Logs y temporales
+*.log
+*.tmp
+.*.swp
+
+# Carpetas que el notebook genera de nuevo en cada ejecución (datos y salidas de Spark)
+entrada/
+salida/
+conf/
+
+# Sistema
+.DS_Store
