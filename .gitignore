@@ -28,5 +28,17 @@ entrada/
 salida/
 conf/
 
+# Parte 2 (Streaming Facturas): salidas, checkpoints y carpetas de archivo.
+# Solo se versiona invoices/invoices.zip; el notebook rearma DATOS_TMP y ENTRADA desde el zip.
+invoices/SALIDA/
+invoices/salidatmp*
+salidatmp*
+chk-point-dir*/
+invoices/chk-point-dir*/
+invoices/ARCHIVO/
+invoices/DATOS_TMP/
+invoices/ENTRADA/
+invoices/ENTRADA_TOLERANCIA/
+
 # Sistema
 .DS_Store
